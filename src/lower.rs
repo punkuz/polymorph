@@ -20,21 +20,33 @@ pub fn lower_program(program: &Program) -> Result<SirModule, LowerError> {
     for stmt in &program.body {
         match stmt {
             Statement::FunctionDeclaration(f) => {
+                if f.r#declare || f.r#async || f.generator {
+                    return Err(LowerError::new(
+                        "only plain (non-async, non-generator) function declarations are supported",
+                    ));
+                }
                 functions.push(lower_function(f)?);
             }
+            Statement::ExportDeclaration(_) | Statement::ExportNamedDeclaration(_) | Statement::ExportDefaultDeclaration(_) | Statement::ExportAllDeclaration(_) => {
+                return Err(LowerError::new(
+                    "export declarations are not supported as entry forms; use top-level non-exported function declarations",
+                ));
+            }
             Statement::VariableDeclaration(_) => {
-                // Top-level variables are out of the initial subset.
                 return Err(LowerError::new(
                     "top-level variable declarations are not supported yet",
                 ));
             }
             _ => {
                 return Err(LowerError::new(format!(
-                    "unsupported top-level statement at {}",
+                    "unsupported top-level statement at {}; entry point must be a top-level non-exported function declaration",
                     stmt.span().start
                 )));
             }
         }
+    }
+    if functions.is_empty() {
+        return Err(LowerError::new("no top-level function declarations found"));
     }
     Ok(SirModule { functions })
 }
