@@ -1,0 +1,9 @@
+[package]
+name = "polymorph"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+oxc_allocator = "0.163.0"
+oxc_parser = "0.163.0"
+oxc_span = "0.163.0"
