@@ -1,5 +1,6 @@
 mod sir;
 mod lower;
+mod codegen;
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
@@ -21,11 +22,13 @@ function add(a: number, b: number): number {
         std::process::exit(1);
     }
 
-    match lower::lower_program(&ret.program) {
-        Ok(module) => println!("{module:#?}"),
+    let module = match lower::lower_program(&ret.program) {
+        Ok(m) => m,
         Err(e) => {
             eprintln!("lower error: {}", e.message);
             std::process::exit(1);
         }
-    }
+    };
+
+    println!("{}", codegen::generate_go(&module));
 }
