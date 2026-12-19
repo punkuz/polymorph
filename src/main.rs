@@ -1,3 +1,6 @@
+mod sir;
+mod lower;
+
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
@@ -7,18 +10,22 @@ fn main() {
 function add(a: number, b: number): number {
   return a + b;
 }
-const x = add(2, 3);
 "#;
 
     let allocator = Allocator::default();
     let source_type = SourceType::ts();
-    let parser = Parser::new(&allocator, source_text, source_type);
-    let ret = parser.parse();
+    let ret = Parser::new(&allocator, source_text, source_type).parse();
 
     if !ret.diagnostics.is_empty() {
         eprintln!("parse diagnostics: {:?}", ret.diagnostics);
         std::process::exit(1);
     }
 
-    println!("{:#?}", ret.program);
+    match lower::lower_program(&ret.program) {
+        Ok(module) => println!("{module:#?}"),
+        Err(e) => {
+            eprintln!("lower error: {}", e.message);
+            std::process::exit(1);
+        }
+    }
 }
